@@ -89,14 +89,22 @@
       var btn = document.getElementById("btnManual");
       if (btn) btn.href = linkWhatsApp;
 
-      function registrarTelemetria() {
-        if (!urlAppsScript || (!clienteTelefone && !clienteEmail)) return;
+      // ID único deste acesso: o webhook usa para não contar o mesmo clique duas vezes
+      var cliqueId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+      function registrarTelemetria() {
+        if (!urlAppsScript) return;
+
+        // Sempre avisa a planilha. Se a Meta não mandar telefone/e-mail no link,
+        // o Apps Script vincula o clique ao lead pelo horário do formulário.
         var pingUrl = urlAppsScript +
           "?telefone=" + encodeURIComponent(clienteTelefone) +
           "&email=" + encodeURIComponent(clienteEmail) +
           "&vendedora=" + encodeURIComponent(vendedoraNome) +
           "&origem=MetaAds" +
+          "&cid=" + encodeURIComponent(cliqueId) +
+          "&qs=" + encodeURIComponent(window.location.search.slice(0, 300)) +
+          "&ref=" + encodeURIComponent((document.referrer || "").slice(0, 200)) +
           "&t=" + Date.now();
 
         try {
